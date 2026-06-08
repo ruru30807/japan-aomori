@@ -1,0 +1,558 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>東北行旅．五日</title>
+    
+    <!-- PWA Web App 核心設定（免安裝直接變App） -->
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="東北行旅">
+    <link rel="apple-touch-icon" href="https://cdn-icons-png.flaticon.com/512/826/826070.png">
+    <link rel="icon" type="image/png" href="https://cdn-icons-png.flaticon.com/512/826/826070.png">
+
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+    <!-- FontAwesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Google Fonts: Noto Sans JP -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@300;400;500;700&display=swap" rel="stylesheet">
+    
+    <style>
+        body {
+            font-family: 'Noto Sans JP', sans-serif;
+            background-color: #FAF9F6; /* 最經典的無印乳白 */
+            color: #2C2A29; /* 炭石黑，比純黑更溫柔 */
+            -webkit-tap-highlight-color: transparent;
+        }
+        .no-scrollbar::-webkit-scrollbar { display: none; }
+        .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+        .page-content { display: none; }
+        .page-content.active { display: block; }
+    </style>
+</head>
+<body class="pb-24 max-w-md mx-auto bg-[#FAF9F6] min-h-screen relative">
+
+    <!-- TOP BAR -->
+    <header class="bg-[#FAF9F6]/90 backdrop-blur-md sticky top-0 z-50 px-6 py-4 flex justify-between items-center">
+        <div>
+            <span class="text-[10px] text-[#8C847C] tracking-[0.2em] font-light block mb-0.5">TOHOKU TRAVEL LOG</span>
+            <h1 class="text-base font-bold tracking-wider text-[#2C2A29]">東北の冬．五日行旅</h1>
+        </div>
+        <span class="text-[11px] text-[#8C847C] border border-[#EBE9E4] px-3 py-1 rounded-full tracking-widest font-light bg-white">JAPAN</span>
+    </header>
+
+    <!-- ========================================== -->
+    <!-- 1. PLAN (行程表) -->
+    <!-- ========================================== -->
+    <main id="page-plan" class="page-content active px-6 space-y-6">
+        <!-- 航班與住宿摘要 -->
+        <div class="bg-white p-5 rounded-xl space-y-4">
+            <div class="grid grid-cols-2 gap-4 text-[11px] text-[#8C847C]">
+                <div>
+                    <p class="font-light mb-1">往路便</p>
+                    <p class="text-[#2C2A29] font-medium">星宇 JX862<br><span class="text-[10px] font-mono text-gray-400">07:50 - 12:15</span></p>
+                </div>
+                <div>
+                    <p class="font-light mb-1">復路便</p>
+                    <p class="text-[#2C2A29] font-medium">星宇 JX863<br><span class="text-[10px] font-mono text-gray-400">13:15 - 16:25</span></p>
+                </div>
+            </div>
+            <div class="text-[11px] border-t border-[#FAF9F6] pt-3">
+                <p class="font-light text-[#8C847C] mb-1">宿泊先</p>
+                <p class="text-[#2C2A29] font-medium">仙台大都會飯店</p>
+                <p class="text-[10px] text-gray-400 mt-0.5">宮城県仙台市青葉区中央1-1-1</p>
+            </div>
+        </div>
+
+        <!-- 日期切換 Tab -->
+        <div class="flex space-x-2 overflow-x-auto no-scrollbar py-1">
+            <button onclick="switchDay(1)" class="day-tab bg-[#2C2A29] text-[#FAF9F6] px-4 py-2 rounded-lg text-[11px] tracking-wider shrink-0 transition-all">第一日</button>
+            <button onclick="switchDay(2)" class="day-tab bg-white text-[#8C847C] px-4 py-2 rounded-lg text-[11px] tracking-wider shrink-0 transition-all">第二日</button>
+            <button onclick="switchDay(3)" class="day-tab bg-white text-[#8C847C] px-4 py-2 rounded-lg text-[11px] tracking-wider shrink-0 transition-all">第三日</button>
+            <button onclick="switchDay(4)" class="day-tab bg-white text-[#8C847C] px-4 py-2 rounded-lg text-[11px] tracking-wider shrink-0 transition-all">第四日</button>
+            <button onclick="switchDay(5)" class="day-tab bg-white text-[#8C847C] px-4 py-2 rounded-lg text-[11px] tracking-wider shrink-0 transition-all">第五日</button>
+        </div>
+
+        <!-- 行程時間軸內容 -->
+        <div id="day-content" class="relative border-l border-[#EBE9E4] ml-2 pl-5 space-y-6">
+            <!-- 動態由 JS 渲染 -->
+        </div>
+    </main>
+
+    <!-- ========================================== -->
+    <!-- 2. GUIDE (深度導覽) -->
+    <!-- ========================================== -->
+    <main id="page-guide" class="page-content px-6 space-y-6">
+        <div class="text-left py-2 border-b border-[#EBE9E4]">
+            <h2 class="text-sm font-bold tracking-widest text-[#2C2A29]">風土記．景點隨筆</h2>
+        </div>
+
+        <!-- 導覽卡片 1 -->
+        <div class="bg-white rounded-xl p-5 space-y-3">
+            <div class="text-xs font-bold tracking-wide text-[#2C2A29] flex items-center">
+                <span class="w-1.5 h-1.5 bg-[#8C847C] rounded-full mr-2"></span> 銀山溫泉
+            </div>
+            <div class="text-[11px] leading-relaxed text-[#8C847C] space-y-2 font-light">
+                <p>江戶時代早期為「延澤銀山」礦場。礦山關閉後，轉型為溫泉療養勝地。</p>
+                <p class="bg-[#FAF9F6] p-3 rounded text-[#2C2A29]">💡 這裡據傳也是大眾熟知的經典動畫《神隱少女》中油屋的靈感來源地之一。黃昏瓦斯燈點亮時，大正浪漫氣息極為濃厚。</p>
+            </div>
+        </div>
+
+        <!-- 導覽卡片 2 -->
+        <div class="bg-white rounded-xl p-5 space-y-3">
+            <div class="text-xs font-bold tracking-wide text-[#2C2A29] flex items-center">
+                <span class="w-1.5 h-1.5 bg-[#8C847C] rounded-full mr-2"></span> 藏王樹冰 (Snow Monsters)
+            </div>
+            <div class="text-[11px] leading-relaxed text-[#8C847C] space-y-3 font-light">
+                <p>西伯利亞吹來的強烈寒風夾帶大量過冷水滴，撞擊針葉樹後瞬間凍結，再被大雪覆蓋，形成巨大奇特的「雪怪」地景。</p>
+                <div class="relative w-full h-40 rounded-lg overflow-hidden grayscale contrast-125 opacity-80">
+                    <iframe class="w-full h-full border-0" src="https://www.openstreetmap.org/export/embed.html?bbox=140.3800%2C38.1500%2C140.4200%2C38.1800&amp;layer=mapnik"></iframe>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- ========================================== -->
+    <!-- 3. WALLET (記帳與匯率) -->
+    <!-- ========================================== -->
+    <main id="page-wallet" class="page-content px-6 space-y-4">
+        <!-- 匯率即時換算器 -->
+        <div class="bg-white p-5 rounded-xl space-y-4">
+            <div class="flex justify-between items-center border-b border-[#FAF9F6] pb-2">
+                <h3 class="text-xs font-bold tracking-wider text-[#2C2A29]">為替換算計算機</h3>
+                <span class="text-[10px] text-[#8C847C]">Rate: <input type="number" id="fx-rate" value="0.21" step="0.001" class="w-10 text-center font-mono border-b border-gray-200 focus:outline-none"></span>
+            </div>
+            <div class="space-y-3">
+                <div class="bg-[#FAF9F6] p-3 rounded-lg flex flex-col items-end justify-between min-h-[60px]">
+                    <input type="text" id="calc-input" placeholder="輸入算式 (如: 1500+850*2)" class="w-full text-right bg-transparent border-none text-[#2C2A29] font-mono text-sm focus:outline-none placeholder:text-gray-300">
+                    <div class="text-[10px] text-[#8C847C] font-mono mt-1" id="calc-preview">¥0</div>
+                </div>
+                <div class="grid grid-cols-2 gap-2">
+                    <button onclick="clearCalc()" class="py-2 bg-[#FAF9F6] text-[#8C847C] text-[11px] rounded font-medium">Clear</button>
+                    <button onclick="runCalculate()" class="py-2 bg-[#2C2A29] text-white text-[11px] rounded font-medium">=</button>
+                </div>
+                <div class="text-center text-[11px] text-[#8C847C] font-light pt-1">
+                    換算結果：<span class="text-xs font-mono font-bold text-[#2C2A29]" id="calc-result">TWD $0</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- 新增記帳 -->
+        <div class="bg-white p-5 rounded-xl space-y-4">
+            <h3 class="text-xs font-bold tracking-wider text-[#2C2A29]">消費入力</h3>
+            <div class="space-y-3 text-[11px]">
+                <div class="grid grid-cols-3 gap-2">
+                    <input type="text" id="expense-item" placeholder="品項 (例: 拉麵)" class="col-span-2 p-2.5 bg-[#FAF9F6] rounded focus:outline-none text-[#2C2A29]">
+                    <input type="number" id="expense-amount" placeholder="金客 (¥)" class="p-2.5 bg-[#FAF9F6] rounded focus:outline-none text-[#2C2A29] font-mono">
+                </div>
+                <div class="flex items-center space-x-2">
+                    <label class="flex-1 bg-[#FAF9F6] rounded-lg p-2.5 text-center cursor-pointer flex items-center justify-center space-x-1.5 text-[#8C847C]">
+                        <i class="fa-solid fa-camera text-xs"></i>
+                        <span id="upload-status" class="text-[10px]">領収書添付 (拍照/上傳)</span>
+                        <input type="file" id="expense-photo" accept="image/*" capture="environment" class="hidden" onchange="processImage(this)">
+                    </label>
+                    <button onclick="addExpense()" class="bg-[#8C847C] text-white px-5 py-2.5 rounded text-[11px] tracking-widest font-medium">儲存</button>
+                </div>
+                <div id="photo-preview-container" class="hidden relative w-10 h-10 rounded overflow-hidden bg-gray-100">
+                    <img id="photo-preview" class="w-full h-full object-cover">
+                    <button onclick="removePreviewPhoto()" class="absolute top-0 right-0 bg-[#2C2A29] text-white text-[8px] w-3 h-3 flex items-center justify-center">×</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- 帳目歷史 -->
+        <div class="bg-white p-5 rounded-xl space-y-3">
+            <div class="flex justify-between items-center border-b border-[#FAF9F6] pb-2">
+                <h3 class="text-xs font-bold text-[#2C2A29]">消費履歴</h3>
+                <span class="text-[11px] text-[#8C847C]">合計: <span class="font-mono font-bold text-[#2C2A29]" id="total-jpy">¥0</span></span>
+            </div>
+            <div id="expense-list" class="space-y-2 max-h-52 overflow-y-auto pr-1"></div>
+        </div>
+    </main>
+
+    <!-- ========================================== -->
+    <!-- 4. LISTS (清單) -->
+    <!-- ========================================== -->
+    <main id="page-lists" class="page-content px-6 space-y-4">
+        <!-- 準備清單 -->
+        <div class="bg-white p-5 rounded-xl space-y-4">
+            <h3 class="text-xs font-bold tracking-wider text-[#2C2A29]">行前準備 Checklist</h3>
+            <div id="checklist-container" class="space-y-3 text-[11px]">
+                <!-- 動態加載 -->
+            </div>
+        </div>
+
+        <!-- 個人備忘錄 -->
+        <div class="bg-white p-5 rounded-xl space-y-4">
+            <h3 class="text-xs font-bold tracking-wider text-[#2C2A29]">備忘録 (Memo)</h3>
+            <div class="space-y-3 text-[11px]">
+                <div class="flex space-x-2">
+                    <input type="text" id="memo-input" placeholder="隨手筆記 (網址自動識別轉換)" class="flex-1 p-2.5 bg-[#FAF9F6] rounded focus:outline-none text-[#2C2A29]">
+                    <button onclick="addMemo()" class="bg-[#2C2A29] text-white px-4 py-2.5 rounded font-medium">追加</button>
+                </div>
+                <div id="memo-list" class="space-y-2 pt-1"></div>
+            </div>
+        </div>
+    </main>
+
+    <!-- ========================================== -->
+    <!-- 5. INFO (資訊) -->
+    <!-- ========================================== -->
+    <main id="page-info" class="page-content px-6 space-y-4">
+        <div class="grid grid-cols-2 gap-2">
+            <a href="https://www.jma.go.jp/jma/index.html" target="_blank" class="bg-white p-4 rounded-xl flex items-center justify-between text-[11px] font-medium text-[#2C2A29]">
+                <span>日本氣象廳預報</span>
+                <i class="fa-solid fa-arrow-up-right-from-square text-[10px] text-gray-300"></i>
+            </a>
+            <a href="https://www.jreast.co.jp/tc/" target="_blank" class="bg-white p-4 rounded-xl flex items-center justify-between text-[11px] font-medium text-[#2C2A29]">
+                <span>JR 東日本運行情報</span>
+                <i class="fa-solid fa-arrow-up-right-from-square text-[10px] text-gray-300"></i>
+            </a>
+        </div>
+
+        <!-- 緊急聯絡 -->
+        <div class="bg-white p-5 rounded-xl space-y-2.5">
+            <h3 class="text-xs font-bold text-[#A64B4B] tracking-wider">緊急連絡先</h3>
+            <div class="text-[11px] space-y-1.5 text-[#8C847C] font-light leading-relaxed">
+                <p><strong class="text-[#2C2A29] font-normal">警察局：</strong>撥打 110</p>
+                <p><strong class="text-[#2C2A29] font-normal">救護車：</strong>撥打 119</p>
+                <p class="border-t border-[#FAF9F6] pt-2 mt-2 text-[#2C2A29]">台北駐日經濟文化代表處 (仙台分處)</p>
+                <p>代表電話：+81-22-265-8181</p>
+                <p class="text-[#A64B4B]">緊急專線：+81-90-1799-9434</p>
+            </div>
+        </div>
+
+        <!-- 注意事項 -->
+        <div class="bg-white p-5 rounded-xl space-y-3">
+            <h3 class="text-xs font-bold text-[#2C2A29] tracking-wider">注意事項</h3>
+            <div class="text-[11px] space-y-3 text-[#8C847C] font-light leading-relaxed">
+                <div class="bg-[#FAF9F6] p-3 rounded text-[#2C2A29]">
+                    <strong>⚠️ 肉製品禁令</strong>
+                    <p class="text-[10px] text-[#8C847C] mt-0.5">肉乾、飯糰含肉類、含肉方便麵等嚴禁攜帶入境日本，查獲罰金極高。</p>
+                </div>
+                <div class="space-y-1 pl-1">
+                    <p>・日本大眾運輸工具內請保持安靜並切換為靜音模式。</p>
+                    <p>・日本實行嚴格的垃圾分類，路上嚴禁邊走邊吃。</p>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- ========================================== -->
+    <!-- BOTTOM NAVIGATION (底部導航) -->
+    <!-- ========================================== -->
+    <nav class="fixed bottom-0 left-0 right-0 max-w-md mx-auto bg-[#FAF9F6]/95 backdrop-blur-md border-t border-[#EBE9E4] py-3 flex justify-around items-center z-50">
+        <button onclick="navTo('plan')" id="nav-plan" class="nav-item flex flex-col items-center space-y-1 text-[#2C2A29] font-medium transition-colors">
+            <span class="text-[10px] tracking-widest font-mono">PLAN</span>
+        </button>
+        <button onclick="navTo('guide')" id="nav-guide" class="nav-item flex flex-col items-center space-y-1 text-gray-300 transition-colors">
+            <span class="text-[10px] tracking-widest font-mono">GUIDE</span>
+        </button>
+        <button onclick="navTo('wallet')" id="nav-wallet" class="nav-item flex flex-col items-center space-y-1 text-gray-300 transition-colors">
+            <span class="text-[10px] tracking-widest font-mono">WALLET</span>
+        </button>
+        <button onclick="navTo('lists')" id="nav-lists" class="nav-item flex flex-col items-center space-y-1 text-gray-300 transition-colors">
+            <span class="text-[10px] tracking-widest font-mono">LISTS</span>
+        </button>
+        <button onclick="navTo('info')" id="nav-info" class="nav-item flex flex-col items-center space-y-1 text-gray-300 transition-colors">
+            <span class="text-[10px] tracking-widest font-mono">INFO</span>
+        </button>
+    </nav>
+
+    <!-- ========================================== -->
+    <!-- JAVASCRIPT CORE LOGIC -->
+    <!-- ========================================== -->
+    <script>
+        const itineraryData = {
+            1: [
+                { time: "12:15", title: "仙台空港 著", desc: "出關後搭乘「仙台機場快速線」前往市區飯店 Check-in。", alert: false, maps: "https://maps.app.goo.gl/仙台機場" },
+                { time: "15:00", title: "ホテルメトロポリタン仙台 入住", desc: "安頓行李、稍作休息。", alert: false, maps: "" },
+                { time: "18:00", title: "夕食：味の牛たん 喜助", desc: "品嚐仙台道地炭烤厚切牛舌極致美味。", alert: false, maps: "https://maps.app.goo.gl/仙台牛舌" }
+            ],
+            2: [
+                { time: "08:00", title: "高速バスで蔵王温泉へ", desc: "在仙台車站東口 78 號站牌搭乘巴士。", alert: true, maps: "" },
+                { time: "10:30", title: "蔵王ロープウェイ樹冰體驗", desc: "搭乘兩段式纜車直達山頂站，觀賞震撼雪怪樹冰景致。", alert: false, maps: "" },
+                { time: "14:00", title: "蔵王温泉街散策", desc: "在雪地中享受暖呼呼的公共足湯與溫泉饅頭。", alert: false, maps: "" }
+            ],
+            3: [
+                { time: "09:00", title: "退房並搭乘 JR 陸羽東線", desc: "前往大石田站，準備轉乘接駁車。", alert: false, maps: "" },
+                { time: "13:30", title: "送迎バス発車（重要）", desc: "準時在大石田車站西口搭乘溫泉旅館接駁車，逾時不候。", alert: true, maps: "" },
+                { time: "15:00", title: "銀山温泉街散步", desc: "大正浪漫風情，等待黃昏點燈。入住當地古色古香溫泉旅館。", alert: false, maps: "" }
+            ],
+            4: [
+                { time: "10:00", title: "離開銀山溫泉 返回仙台", desc: "搭乘接駁車返回大石田站，轉乘傳統線回到仙台市區。", alert: false, maps: "" },
+                { time: "13:30", title: "松島海岸散策", desc: "日本三景之一。參觀瑞嚴寺、五大堂，並搭乘松島遊覽船。", alert: false, maps: "" },
+                { time: "17:30", title: "夕食：松島牡蠣小屋", desc: "品嚐當季肥美、產地直銷的鮮甜烤牡蠣吃到飽。", alert: false, maps: "" }
+            ],
+            5: [
+                { time: "09:30", title: "仙台朝市採購與早餐", desc: "體驗在地廚房，品嚐平價海鮮丼與新鮮水果。", alert: false, maps: "" },
+                { time: "11:00", title: "前往仙台機場", desc: "搭乘電車返回機場，進行最後免稅品大採購。", alert: true, maps: "" },
+                { time: "13:15", title: "星宇 JX863 啟航", desc: "帶著滿滿的回憶與雪景告別東北，返回台灣。", alert: false, maps: "" }
+            ]
+        };
+
+        const initialChecklist = [
+            "護照 (確認效期 6 個月以上)", "Visit Japan Web 填寫完成",
+            "網卡 / Wi-Fi 分享器", "日幣現金 + 海外高回饋信用卡",
+            "保暖衣物 / 發熱衣 / 手套 / 毛帽", "雪地防滑鞋套",
+            "行動電源與充電線", "個人常備藥品"
+        ];
+
+        let currentCompressedPhotoBase64 = "";
+
+        document.addEventListener("DOMContentLoaded", () => {
+            initLocalStorage();
+            switchDay(1);
+            renderExpenseList();
+            renderChecklist();
+            renderMemoList();
+        });
+
+        function initLocalStorage() {
+            if (!localStorage.getItem("trip_checklist")) {
+                const listObj = initialChecklist.map(item => ({ text: item, done: false }));
+                localStorage.setItem("trip_checklist", JSON.stringify(listObj));
+            }
+            if (!localStorage.getItem("trip_expenses")) localStorage.setItem("trip_expenses", JSON.stringify([]));
+            if (!localStorage.getItem("trip_memos")) localStorage.setItem("trip_memos", JSON.stringify([]));
+        }
+
+        function navTo(targetPageId) {
+            document.querySelectorAll('.page-content').forEach(p => p.classList.remove('active'));
+            document.getElementById(`page-${targetPageId}`).classList.add('active');
+
+            document.querySelectorAll('.nav-item').forEach(btn => {
+                btn.classList.remove('text-[#2C2A29]', 'font-medium');
+                btn.classList.add('text-gray-300');
+            });
+            document.getElementById(`nav-${targetPageId}`).classList.add('text-[#2C2A29]', 'font-medium');
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function switchDay(dayNum) {
+            document.querySelectorAll('.day-tab').forEach(tab => {
+                tab.classList.remove('bg-[#2C2A29]', 'text-[#FAF9F6]');
+                tab.classList.add('bg-white', 'text-[#8C847C]');
+            });
+            const activeTab = document.querySelector(`[onclick="switchDay(${dayNum})"]`);
+            if (activeTab) {
+                activeTab.classList.remove('bg-white', 'text-[#8C847C]');
+                activeTab.classList.add('bg-[#2C2A29]', 'text-[#FAF9F6]');
+            }
+
+            const container = document.getElementById("day-content");
+            container.innerHTML = "";
+            const events = itineraryData[dayNum] || [];
+
+            events.forEach(ev => {
+                const itemDiv = document.createElement("div");
+                itemDiv.className = "relative pl-2";
+                
+                const dotColor = ev.alert ? "bg-[#A64B4B]" : "bg-[#8C847C]";
+                const textColor = ev.alert ? "text-[#A64B4B] font-bold" : "text-[#2C2A29] font-medium";
+
+                itemDiv.innerHTML = `
+                    <div class="absolute -left-[24px] top-1.5 w-1.5 h-1.5 rounded-full ${dotColor}"></div>
+                    <div class="text-[10px] font-mono text-gray-400">${ev.time}</div>
+                    <div class="mt-1 p-4 bg-white rounded-xl space-y-1.5">
+                        <h4 class="text-[11px] ${textColor}">${ev.title}</h4>
+                        <p class="text-[10px] text-[#8C847C] font-light leading-relaxed">${ev.desc}</p>
+                        ${ev.maps ? `<a href="${ev.maps}" target="_blank" class="inline-block text-[9px] text-[#8C847C] underline mt-1">Google Maps ↗</a>` : ''}
+                    </div>
+                `;
+                container.appendChild(itemDiv);
+            });
+        }
+
+        function runCalculate() {
+            const inputField = document.getElementById("calc-input");
+            const fxRate = parseFloat(document.getElementById("fx-rate").value) || 0.21;
+            const formula = inputField.value;
+            
+            try {
+                if(/^[0-9+\-*/().\s]+$/.test(formula)) {
+                    const jpyTotal = Function("\"use strict\"; return (" + formula + ")")();
+                    document.getElementById("calc-preview").innerText = `¥${Math.round(jpyTotal).toLocaleString()}`;
+                    document.getElementById("calc-result").innerText = `TWD $${Math.round(jpyTotal * fxRate).toLocaleString()}`;
+                    document.getElementById("expense-amount").value = Math.round(jpyTotal);
+                }
+            } catch (e) { alert("格式錯誤"); }
+        }
+
+        function clearCalc() {
+            document.getElementById("calc-input").value = "";
+            document.getElementById("calc-preview").innerText = "¥0";
+            document.getElementById("calc-result").innerText = "TWD $0";
+        }
+
+        function processImage(fileInput) {
+            const file = fileInput.files[0];
+            if (!file) return;
+
+            document.getElementById("upload-status").innerText = "處理中...";
+            const reader = new FileReader();
+            
+            reader.onload = function(e) {
+                const img = new Image();
+                img.onload = function() {
+                    const canvas = document.createElement("canvas");
+                    const max_size = 120;
+                    let width = img.width, height = img.height;
+
+                    if (width > height) { if (width > max_size) { height *= max_size / width; width = max_size; } }
+                    else { if (height > max_size) { width *= max_size / height; height = max_size; } }
+                    canvas.width = width; canvas.height = height;
+                    
+                    const ctx = canvas.getContext("2d");
+                    ctx.drawImage(img, 0, 0, width, height);
+                    
+                    currentCompressedPhotoBase64 = canvas.toDataURL("image/jpeg", 0.6);
+                    document.getElementById("photo-preview").src = currentCompressedPhotoBase64;
+                    document.getElementById("photo-preview-container").classList.remove("hidden");
+                    document.getElementById("upload-status").innerText = "完了";
+                }
+                img.src = e.target.result;
+            }
+            reader.readAsDataURL(file);
+        }
+
+        function removePreviewPhoto() {
+            currentCompressedPhotoBase64 = "";
+            document.getElementById("photo-preview").src = "";
+            document.getElementById("photo-preview-container").classList.add("hidden");
+            document.getElementById("expense-photo").value = "";
+            document.getElementById("upload-status").innerText = "領収書添付 (拍照/上傳)";
+        }
+
+        function addExpense() {
+            const itemInput = document.getElementById("expense-item");
+            const amountInput = document.getElementById("expense-amount");
+            const fxRate = parseFloat(document.getElementById("fx-rate").value) || 0.21;
+
+            if(!itemInput.value || !amountInput.value) return;
+
+            const jpy = parseInt(amountInput.value);
+            const newExpense = {
+                id: Date.now(),
+                item: itemInput.value,
+                jpy: jpy,
+                twd: Math.round(jpy * fxRate),
+                photo: currentCompressedPhotoBase64
+            };
+
+            const list = JSON.parse(localStorage.getItem("trip_expenses")) || [];
+            list.unshift(newExpense);
+            localStorage.setItem("trip_expenses", JSON.stringify(list));
+
+            itemInput.value = ""; amountInput.value = "";
+            removePreviewPhoto();
+            renderExpenseList();
+        }
+
+        function deleteExpense(id) {
+            let list = JSON.parse(localStorage.getItem("trip_expenses")) || [];
+            list = list.filter(item => item.id !== id);
+            localStorage.setItem("trip_expenses", JSON.stringify(list));
+            renderExpenseList();
+        }
+
+        function renderExpenseList() {
+            const listContainer = document.getElementById("expense-list");
+            const list = JSON.parse(localStorage.getItem("trip_expenses")) || [];
+            listContainer.innerHTML = "";
+            let totalJpy = 0;
+
+            list.forEach(item => {
+                totalJpy += item.jpy;
+                const row = document.createElement("div");
+                row.className = "flex items-center justify-between p-2.5 bg-[#FAF9F6] rounded-lg text-[11px]";
+                row.innerHTML = `
+                    <div class="flex items-center space-x-2.5">
+                        ${item.photo ? `<img src="${item.photo}" class="w-7 h-7 object-cover rounded">` : `<div class="w-7 h-7 bg-white rounded flex items-center justify-center text-gray-300"><i class="fa-solid fa-receipt text-[10px]"></i></div>`}
+                        <div>
+                            <p class="font-medium text-[#2C2A29]">${item.item}</p>
+                            <p class="text-[9px] text-gray-400 font-mono">TWD $${item.twd.toLocaleString()}</p>
+                        </div>
+                    </div>
+                    <div class="flex items-center space-x-3">
+                        <span class="font-mono font-bold text-[#2C2A29]">¥${item.jpy.toLocaleString()}</span>
+                        <button onclick="deleteExpense(${item.id})" class="text-gray-300 hover:text-[#A64B4B]"><i class="fa-solid fa-xmark"></i></button>
+                    </div>
+                `;
+                listContainer.appendChild(row);
+            });
+            document.getElementById("total-jpy").innerText = `¥${totalJpy.toLocaleString()}`;
+        }
+
+        function renderChecklist() {
+            const container = document.getElementById("checklist-container");
+            const list = JSON.parse(localStorage.getItem("trip_checklist")) || [];
+            container.innerHTML = "";
+
+            list.forEach((item, index) => {
+                const label = document.createElement("label");
+                label.className = "flex items-center space-x-3 cursor-pointer select-none font-light text-[#8C847C]";
+                label.innerHTML = `
+                    <input type="checkbox" ${item.done ? 'checked' : ''} onchange="toggleCheck(${index})" class="accent-[#2C2A29] w-3.5 h-3.5 rounded border-gray-300">
+                    <span class="${item.done ? 'line-through text-gray-300' : 'text-[#2C2A29]'}">${item.text}</span>
+                `;
+                container.appendChild(label);
+            });
+        }
+
+        function toggleCheck(index) {
+            const list = JSON.parse(localStorage.getItem("trip_checklist"));
+            list[index].done = !list[index].done;
+            localStorage.setItem("trip_checklist", JSON.stringify(list));
+            renderChecklist();
+        }
+
+        function addMemo() {
+            const input = document.getElementById("memo-input");
+            if (!input.value.trim()) return;
+
+            const list = JSON.parse(localStorage.getItem("trip_memos")) || [];
+            list.unshift({ id: Date.now(), text: input.value.trim() });
+            localStorage.setItem("trip_memos", JSON.stringify(list));
+            input.value = "";
+            renderMemoList();
+        }
+
+        function deleteMemo(id) {
+            let list = JSON.parse(localStorage.getItem("trip_memos")) || [];
+            list = list.filter(m => m.id !== id);
+            localStorage.setItem("trip_memos", JSON.stringify(list));
+            renderMemoList();
+        }
+
+        function renderMemoList() {
+            const container = document.getElementById("memo-list");
+            const list = JSON.parse(localStorage.getItem("trip_memos")) || [];
+            container.innerHTML = "";
+            const urlRegex = /(https?:\/\/[^\s]+)/g;
+
+            list.forEach(memo => {
+                const itemDiv = document.createElement("div");
+                itemDiv.className = "p-3 bg-white rounded-lg flex justify-between items-start space-x-2";
+                let displayText = memo.text;
+                const hasUrl = memo.text.match(urlRegex);
+                
+                if (hasUrl) {
+                    displayText = memo.text.replace(urlRegex, (url) => {
+                        return `<br><a href="${url}" target="_blank" class="inline-block mt-1 text-[10px] text-[#8C847C] underline tracking-tight">リンク先へ ↗</a>`;
+                    });
+                }
+                itemDiv.innerHTML = `
+                    <div class="text-[#2C2A29] break-all flex-1 text-[11px] font-light leading-relaxed">${displayText}</div>
+                    <button onclick="deleteMemo(${memo.id})" class="text-gray-300 hover:text-[#A64B4B] shrink-0"><i class="fa-solid fa-xmark text-xs"></i></button>
+                `;
+                container.appendChild(itemDiv);
+            });
+        }
+    </script>
+</body>
+</html>
